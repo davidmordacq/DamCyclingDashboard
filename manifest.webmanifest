@@ -1,6 +1,6 @@
 {
-  "name": "Dam Cycling Dashboard",
-  "short_name": "Cycling",
+  "name": "My Cycling",
+  "short_name": "My Cycling",
   "description": "Mi dashboard de ciclismo: evolución, carga, calendario y plan de entrenamiento",
   "lang": "es",
   "start_url": "./",
