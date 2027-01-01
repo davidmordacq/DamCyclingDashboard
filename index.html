@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#257de0">
+<meta name="theme-color" content="#15305a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cycling">
@@ -83,7 +83,7 @@ svg .lab{fill:var(--text)}
 .tbl th,.tbl td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
 .tbl th{position:sticky;top:0;background:var(--surface);color:var(--text2);font-weight:600}
-#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none;max-width:260px}
+#tip{position:fixed;pointer-events:none;z-index:120;background:var(--surface);color:var(--text);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none;max-width:260px}
 #tip .t{color:var(--text2);margin-bottom:4px}
 #tip .r{display:flex;align-items:center;gap:8px;margin-top:2px}
 #tip .r b{font-size:14px;font-weight:650}
@@ -180,25 +180,69 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 .dt .tot{gap:8px 18px}
 @media (min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
 </style>
+
+<style id="theme2">
+/* fondo gris azulado, tarjetas blancas, mas contraste */
+.viz-root{--s1:#1f6fd0;--s2:#de5a1c;--s3:#008a72;--s4:#ad7200;--s5:#d04f8b;--z1:#5aa3ee;--z2:#338ced;--z3:#1f6fd0;--z4:#1757ac;--z5:#0f4a96;--z6:#0b3670;--bg:#d7dfeb;--surface:#ffffff;--border:#a9b6c9;--grid:#e1e7f0;--axis:#8393ab;--text:#111827;--text2:#3d485c;--text3:#505d73;--plot:#eff3f9;--hdr:#15305a;--band:rgba(37,125,224,.13)}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{--bg:#0a0f17;--surface:#18212f;--border:#36465f;--grid:#243247;--axis:#627391;--text:#f2f6fc;--text2:#bac5d7;--text3:#95a3b9;--plot:#101825;--hdr:#0f2347;--band:rgba(51,140,237,.2)}}
+:root[data-theme="dark"] .viz-root{--bg:#0a0f17;--surface:#18212f;--border:#36465f;--grid:#243247;--axis:#627391;--text:#f2f6fc;--text2:#bac5d7;--text3:#95a3b9;--plot:#101825;--hdr:#0f2347;--band:rgba(51,140,237,.2)}
+.apphd{background:var(--hdr);color:#fff;border-bottom:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.apphd h1,.apphd .sub{color:#fff}.apphd .sub{opacity:.85}
+.card{border:1px solid var(--border);border-top:4px solid var(--s1);box-shadow:0 1px 4px rgba(16,32,64,.16)}
+.kpi{border:1px solid var(--border);border-left:4px solid var(--s1);box-shadow:0 1px 3px rgba(16,32,64,.12)}
+.card h2{padding-right:92px;font-size:16px}
+#pmc,#tsb,#load,#pow,#ef,#mon,#zone{background:var(--plot);border-radius:8px}
+.yov{background:var(--plot)!important}
+.seg{border-color:var(--axis)}.seg button{color:var(--text)}
+.dts summary{border-color:var(--axis);color:var(--text)}
+.wk{border-color:var(--border)}.day{border-left-color:var(--border)}
+#tabs{border-top:2px solid var(--border);box-shadow:0 -2px 8px rgba(16,32,64,.12)}
+#tabs button{color:var(--text2)}
+.chips button{border-color:var(--axis)}
+.dt .sc{border-color:var(--border)}
+/* Fechas en la misma linea que Todo / 90 / 30 */
+.row1{display:flex;gap:8px;align-items:stretch;margin-bottom:8px;position:relative}
+.row1 .dts{position:static;display:flex}.row1 .dts summary{display:flex;align-items:center}
+.dtr{position:absolute;left:0;top:calc(100% + 6px);z-index:40;background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);width:min(300px,calc(100vw - 24px));margin:0}
+/* boton ampliar + pantalla completa */
+.zbtn{position:absolute;right:10px;top:10px;border:1px solid var(--axis);background:var(--surface);color:var(--text);border-radius:999px;font:inherit;font-size:12px;padding:4px 11px;cursor:pointer}
+.zbtn:active{background:var(--grid)}
+#zoom{position:fixed;inset:0;z-index:85;background:var(--bg);overflow:auto;display:none;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#zoom.on{display:block}
+#zoom .card{box-shadow:none}#zoom .zbtn{display:none}
+#zoom .card h2{padding-right:80px}
+.zx{position:fixed;right:max(20px,calc(env(safe-area-inset-right) + 12px));top:calc(16px + env(safe-area-inset-top));z-index:90;border:1px solid var(--axis);background:var(--surface);color:var(--text);border-radius:999px;font:inherit;font-size:13px;padding:7px 14px;cursor:pointer}
+.zooming .why,.zooming .tbtn,.zooming .tbl,.zooming .note{display:none}
+/* apaisado */
+@media (min-width:860px){.wrap{max-width:1120px}}
+.wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (orientation:landscape) and (max-height:520px){
+  .apphd{position:static;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}.apphd h1{font-size:16px}
+  .wrap{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  #tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  #tabs button{flex-direction:row;justify-content:center;gap:8px;min-height:42px;padding:4px 0}#tabs svg{width:20px;height:20px}
+}
+</style>
 <style id="dtcss"></style>
 </head>
 <body>
 <div class="viz-root" id="root">
-<header class="apphd"><div><h1>Cycling Dashboard</h1><div class="sub" id="hsub"></div></div><div class="cd" id="cd"></div></header>
+<header class="apphd"><div><h1>Cycling Dashboard</h1><div class="sub" id="hsub"></div></div></header>
 <div class="wrap">
   <div id="fbar">
-    <div class="scr"><div class="seg" id="presets">
+    <div class="row1"><div class="seg" id="presets">
       <button type="button" data-p="all" aria-pressed="true">Todo</button>
       <button type="button" data-p="90" aria-pressed="false">90 días</button>
       <button type="button" data-p="30" aria-pressed="false">30 días</button>
-    </div></div>
+    </div>
+      <details class="dts"><summary>Fechas</summary><div class="dtr"><input type="date" id="dfrom" aria-label="Desde"><input type="date" id="dto" aria-label="Hasta"></div></details>
+    </div>
     <div class="row2">
       <div class="seg" id="tseg" role="group" aria-label="Tipo de salida">
         <button type="button" data-ty="all" aria-pressed="true">Ambas</button>
         <button type="button" data-ty="i" aria-pressed="false">Rodillo</button>
         <button type="button" data-ty="o" aria-pressed="false">Exterior</button>
       </div>
-      <details class="dts"><summary>Fechas</summary><div class="dtr"><input type="date" id="dfrom" aria-label="Desde"><input type="date" id="dto" aria-label="Hasta"></div></details>
     </div>
     <div id="plabel" class="pl2"></div>
   </div>
@@ -262,7 +306,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
       <div id="zone"></div>
       <button class="tbtn" data-t="zone-tbl" type="button">Ver como tabla</button>
       <div class="tbl" id="zone-tbl"></div>
-    </section></div><p class="note"><b>Cómo se ha calculado.</b> NP: media móvil de 30 s de la potencia de Strava; TSS = horas x (NP/FTP)^2 x 100 con FTP 234 W hasta el 11/10, 242 W del 12/10 al 17/12 y 249 W desde el 18/12 (paradas largas con 0 W excluidas). Comprobado contra tus FIT: 26/12 188 TSS, 27/12 237, 29/12 132,5, 31/12 149 + 110. CTL/ATL parten de una semilla estimada a 30/06 (CTL 65,6 y ATL 94,6: cifras del Excel corregidas x1,19), por eso las primeras 6-8 semanas son orientativas. TSS estimados por pulso, sin potencia: 19/07 (MTB, 32) y 13/12 (CCLR, 144). No cuentan: la sesión de sweet spot del 18/08 y una salida manual del 17/07 (sin datos de potencia), caminatas, natación y fuerza. Los relojes duplicados se han eliminado. La "Forma" de Strava usa otra escala (pulso + potencia) y no es comparable cifra a cifra con este TSB, aunque ambas dicen lo mismo: por debajo de -30.</p></div>
+    </section></div><p class="note"><b>Cómo se ha calculado.</b> NP: media móvil de 30 s de la potencia de Strava; TSS = horas x (NP/FTP)^2 x 100 con el FTP de cada fecha (<span id="ftptxt"></span>) (paradas largas con 0 W excluidas). Comprobado contra tus FIT: 26/12 188 TSS, 27/12 237, 29/12 132,5, 31/12 149 + 110. CTL/ATL parten de una semilla estimada a 30/06 (CTL 65,6 y ATL 94,6: cifras del Excel corregidas x1,19), por eso las primeras 6-8 semanas son orientativas. TSS estimados por pulso, sin potencia: 19/07 (MTB, 32) y 13/12 (CCLR, 144). No cuentan: la sesión de sweet spot del 18/08 y una salida manual del 17/07 (sin datos de potencia), caminatas, natación y fuerza. Los relojes duplicados se han eliminado. La "Forma" de Strava usa otra escala (pulso + potencia) y no es comparable cifra a cifra con este TSB, aunque ambas dicen lo mismo: por debajo de -30.</p></div>
   </main>
 </div>
 <nav id="tabs" aria-label="Secciones">
@@ -272,6 +316,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
   <button type="button" data-t="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
 </nav>
 <div id="tip" role="status"></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Gráfico ampliado"><button class="zx" type="button" id="zx">Cerrar</button><div id="zbody"></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Detalle de sesiones"><div class="box"><button class="x" type="button" id="mclose">Cerrar</button><div class="cont"></div></div></div>
 </div>
 <script src="data.js"></script>
@@ -290,16 +335,18 @@ function applyType(){
     n.tss=Math.round(L.reduce((s,a)=>s+a.tss,0)*10)/10;n.h=+L.reduce((s,a)=>s+a.h,0).toFixed(2);n.hi=TYPE==="i"?n.h:0;n.ho=TYPE==="o"?n.h:0;
     n.km=+L.reduce((s,a)=>s+a.km,0).toFixed(1);n.asc=Math.round(L.reduce((s,a)=>s+a.a,0));n.z=[0,0,0,0,0,0];L.forEach(a=>a.z.forEach((v,k)=>n.z[k]+=v));
     ["b2","b5","b10","b20","b40","b60"].forEach(k=>{n[k]=L.reduce((m,a)=>Math.max(m,a[k]||0),0)});n.ef=L.filter(a=>a.ef).map(a=>a.ef);n.sens=L.filter(a=>a.sens).length;return n})}
-const NW=27;
-const phases=[{n:"Base 1-2",a:0,b:16},{n:"Base 3",a:16,b:25},{n:"Build 1",a:25,b:27}];
+const NW=Math.floor(Math.round((DAYS_ALL[DAYS_ALL.length-1].d-D0)/864e5)/7)+1;
+const phases=[{n:"Base 1-2",a:0,b:16},{n:"Base 3",a:16,b:25},{n:"Build 1",a:25,b:32},{n:"Build 2",a:32,b:39},{n:"Peak",a:39,b:45},{n:"Afinamiento",a:45,b:48},{n:"Taper",a:48,b:50},{n:"Carrera",a:50,b:51}];
 const marks=[];
-const mon=[6,7,8,9,10,11].map(m=>({m,name:MES[m]}));
+const mon=(()=>{const L=[];const a=DAYS_ALL[0].d,b=DAYS_ALL[DAYS_ALL.length-1].d;for(let y=a.getFullYear(),m=a.getMonth();y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth());){L.push({y,m,name:MES[m]+(m===0?" "+String(y).slice(2):""),ft:MES[m]+" "+y});if(++m>11){m=0;y++}}return L})();
 const zname=["Z1","Z2","Z3 tempo","Sweet Spot","Z4 umbral","Z5+ VO2"];
 const zvar=["--z1","--z2","--z3","--z4","--z5","--z6"];
-const ftp=[{m:3,v:242,l:"15/10"},{m:5,v:249,l:"18/12"}];
+const FTPT_=(typeof FTPT!=="undefined"?FTPT:[]),FTPF_=(typeof FTPF!=="undefined"?FTPF:[]);
+const ftp=FTPT_.map(t=>{const[y,mm]=t.d.split("-").map(Number);return{m:mon.findIndex(o=>o.y===y&&o.m===mm-1),v:t.v,l:t.l}}).filter(f=>f.m>=0);
+const FTPLIST=(()=>{const u=[];FTPF_.forEach(f=>{if(!u.includes(f[1]))u.push(f[1])});return u.length>1?u.slice(0,-1).join(", ")+" y "+u[u.length-1]+" W":(u[0]||"")+" W"})();
 const PK=[["2","--s1"],["5","--s2"],["10","--s3"],["40","--s4"],["60","--s5"]];
 let pw={};
-function buildPW(){pw={m:mon.map(o=>o.name)};PK.forEach(([k])=>pw["p"+k]=[]);mon.forEach(o=>{const ds=days.filter(x=>x.d.getMonth()===o.m&&inR(x));PK.forEach(([k])=>{pw["p"+k].push(ds.reduce((m,x)=>Math.max(m,x["b"+k]||0),0))})})}
+function buildPW(){pw={m:mon.map(o=>o.name)};PK.forEach(([k])=>pw["p"+k]=[]);mon.forEach(o=>{const ds=days.filter(x=>(x.d.getMonth()===o.m&&x.d.getFullYear()===o.y)&&inR(x));PK.forEach(([k])=>{pw["p"+k].push(ds.reduce((m,x)=>Math.max(m,x["b"+k]||0),0))})})}
 function zonesOf(q){const ds=days.filter(x=>x.d.getMonth()===q.o.m&&inR(x));const t=[0,0,0,0,0,0];ds.forEach(x=>{if(x.z)x.z.forEach((v,k)=>t[k]+=v)});const tot=t.reduce((a,b)=>a+b,0)||1;const raw=t.map(v=>v/tot*100);const fl=raw.map(Math.floor);let rest=100-fl.reduce((a,b)=>a+b,0);raw.map((v,k)=>[v-fl[k],k]).sort((a,b)=>b[0]-a[0]).forEach(([,k])=>{if(rest>0){fl[k]++;rest--}});return fl}
 const fmt=d=>d.getDate()+" "+MES[d.getMonth()];
 const fmtL=d=>d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
@@ -315,6 +362,7 @@ function showTip(ev,title,rows){tip.replaceChildren();const t=document.createEle
   rows.forEach(r=>{const d=document.createElement("div");d.className="r";const k=document.createElement("i");k.className="k";k.style.borderColor=r.c;d.appendChild(k);const b=document.createElement("b");b.textContent=r.v;d.appendChild(b);const l=document.createElement("span");l.style.color="var(--text2)";l.textContent=r.l;d.appendChild(l);tip.appendChild(d)});
   tip.style.display="block";const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+h>innerHeight-8)y=ev.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 function hideTip(){tip.style.display="none"}
+let ZOOM=false;const HH=(h,sh)=>ZOOM?Math.min(480,Math.max(170,Math.round((innerHeight-110)*(sh||1)))):h;
 function svgBox(host,h,minW){host.replaceChildren();const W=Math.max(300,host.clientWidth||600);
   if(minW&&minW>W){const wrap=document.createElement("div");wrap.className="hs";host.appendChild(wrap);const s=el("svg",{viewBox:`0 0 ${minW} ${h}`,role:"img",class:"main"});s.style.width=minW+"px";s.style.height=h+"px";wrap.appendChild(s);s._wrap=wrap;return{s,W:minW}}
   const s=el("svg",{viewBox:`0 0 ${W} ${h}`,role:"img"});host.appendChild(s);return{s,W}}
@@ -334,7 +382,7 @@ const dayIdx=d=>Math.round((d-DAY0)/86400000);
 function inR(x){const k=dkey(x.d);return k>=dkey(FROM)&&k<=dkey(TO)}
 function rangeDays(){return days.filter(inR)}
 function weeksInRange(){const out=[];for(let w=0;w<NW;w++){const a=new Date(D0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+6);if(dkey(e)>=dkey(FROM)&&dkey(a)<=dkey(TO)){const all=days.filter(x=>dkey(x.d)>=dkey(a)&&dkey(x.d)<=dkey(e));const ds=all.filter(inR);const efs=[];ds.forEach(x=>(x.ef||[]).forEach(v=>efs.push(v)));const sens=ds.reduce((s,x)=>s+(x.sens||0),0);const zz=[0,0,0,0,0,0];ds.forEach(x=>{if(x.z)x.z.forEach((v,k)=>zz[k]+=v)});out.push({w,a,e,z:zz,tss:Math.round(ds.reduce((s,x)=>s+x.tss,0)),full:ds.length===7,ef:efs.length?efs.reduce((p,c)=>p+c,0)/efs.length:null,sens})}}return out}
-function monthsInRange(){const out=[];mon.forEach((o,i)=>{const all=days.filter(x=>x.d.getMonth()===o.m);const ds=all.filter(inR);if(!ds.length)return;const S=k=>ds.reduce((s,x)=>s+(x[k]||0),0);const zz=[0,0,0,0,0,0];ds.forEach(x=>{if(x.z)x.z.forEach((v,k)=>zz[k]+=v)});out.push({i,o,z:zz,a:new Date(2026,o.m,1),e:new Date(2026,o.m+1,0),tss:Math.round(S("tss")),full:ds.length===all.length,h:+S("h").toFixed(1),ind:+S("hi").toFixed(1),out:+S("ho").toFixed(1),km:Math.round(S("km")),asc:Math.round(S("asc"))})});return out}
+function monthsInRange(){const out=[];mon.forEach((o,i)=>{const all=days.filter(x=>(x.d.getMonth()===o.m&&x.d.getFullYear()===o.y));const ds=all.filter(inR);if(!ds.length)return;const S=k=>ds.reduce((s,x)=>s+(x[k]||0),0);const zz=[0,0,0,0,0,0];ds.forEach(x=>{if(x.z)x.z.forEach((v,k)=>zz[k]+=v)});out.push({i,o,z:zz,a:new Date(o.y,o.m,1),e:new Date(o.y,o.m+1,0),tss:Math.round(S("tss")),full:ds.length===all.length,h:+S("h").toFixed(1),ind:+S("hi").toFixed(1),out:+S("ho").toFixed(1),km:Math.round(S("km")),asc:Math.round(S("asc"))})});return out}
 function emptyMsg(id){const h=$("#"+id);h.replaceChildren();const d=document.createElement("div");d.className="empty";d.textContent="No hay datos en este periodo.";h.appendChild(d)}
 function ticksEvery(n,max){return Math.max(1,Math.ceil(n/max))}
 
@@ -357,13 +405,13 @@ function load(){
   const leg=$("#load-leg");leg.replaceChildren();const add=h=>{const sp=document.createElement("span");sp.innerHTML=h;leg.appendChild(sp)};
   let items;
   if(GROUP==="w"){items=ws.map(x=>({v:x.tss,z:x.z,from:x.a,to:x.e,lab:fmt(x.a),tt:fmt(x.a)+" – "+fmt(x.e),w:x.w,partial:!x.full||x.w===NW-1}))}
-  else{items=ms.map(x=>({v:x.tss,z:x.z,from:x.a,to:x.e,lab:x.o.name,tt:x.o.name+" 2026",partial:!x.full}))}
+  else{items=ms.map(x=>({v:x.tss,z:x.z,from:x.a,to:x.e,lab:x.o.name,tt:x.o.ft,partial:!x.full}))}
   if(!items.length){emptyMsg("load");table("load-tbl",["Periodo","TSS"],[]);return}
-  const H=300;const minW=(innerWidth<700&&GROUP==="w")?items.length*50+56:0;const {s,W}=svgBox(host,H,minW);const m={l:44,r:12,t:22,b:42};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(300);const minW=((innerWidth<700||ZOOM)&&GROUP==="w")?items.length*50+56:0;const {s,W}=svgBox(host,H,minW);const m={l:44,r:12,t:22,b:42};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const max=GROUP==="w"?niceMax(Math.max(...items.map(x=>x.v),890),100):niceMax(Math.max(...items.map(x=>x.v)),500);
   const y=v=>m.t+ih-(v/max)*ih;const bw=iw/items.length;
   add('<span style="color:var(--text3)">Altura = TSS. Cada tramo = % del tiempo en esa zona (SS = Sweet Spot, Z4 = umbral, Z5+ = VO2max o más). Es un reparto por tiempo, no el TSS real de cada zona.</span>');
-  if(innerWidth<700&&GROUP==="w")add('<span style="color:var(--text3)">Desliza hacia los lados para ver más semanas. Toca una barra para ver sus sesiones.</span>');
+  if((innerWidth<700||ZOOM)&&GROUP==="w")add('<span style="color:var(--text3)">Desliza hacia los lados para ver más semanas. Toca una barra para ver sus sesiones.</span>');
   add('<i class="sw" style="background:var(--s1);opacity:.45;border:1px dashed var(--s1)"></i>Periodo incompleto o en curso');
   if(GROUP==="w")add('<i class="sw" style="background:var(--band);border:1px solid var(--s1)"></i>Rango objetivo de carga (630-890)');
   const step=GROUP==="w"?200:500;for(let g=0;g<=max;g+=step){el("line",{x1:m.l,x2:W-m.r,y1:y(g),y2:y(g),stroke:"var(--grid)","stroke-width":1},s);tx(s,m.l-6,y(g)+4,g,{"text-anchor":"end"})}
@@ -433,7 +481,7 @@ function detailBody(it){
     if(L.length){h+='<div class="dh">'+lab+'</div>'+L.map(sessCard).join("")}
     else if(GROUP==="w")h+='<div class="rd">'+lab+' · sin sesión</div>';
     cur.setDate(cur.getDate()+1)}
-  h+='<p class="fn">Zonas según tu FTP de cada fecha (234, 242 y 249 W). El EF solo aparece en sesiones de rodillo suaves con pulso fiable.'+(rest&&GROUP==="m"?" "+rest+" días sin sesión no se muestran.":"")+'</p></div>';
+  h+='<p class="fn">Zonas según tu FTP de cada fecha ('+FTPLIST+'). El EF solo aparece en sesiones de rodillo suaves con pulso fiable.'+(rest&&GROUP==="m"?" "+rest+" días sin sesión no se muestran.":"")+'</p></div>';
   return h}
 function openWin(title,body){const md=$("#modal");md.querySelector(".cont").innerHTML=body;md.classList.add("on");md.scrollTop=0;document.body.style.overflow="hidden";if(!(history.state&&history.state.m))history.pushState({m:1},"")}
 function closeWin(){$("#modal").classList.remove("on");document.body.style.overflow=""}
@@ -514,7 +562,7 @@ function openDay(key){
 function pmc(){
   const D=rangeDays();const host=$("#pmc"),h2=$("#tsb");
   if(D.length<2){emptyMsg("pmc");h2.replaceChildren();table("pmc-tbl",["Fecha","CTL","ATL","TSB"],[]);return}
-  const H=230;const {s,W}=svgBox(host,H);const m={l:44,r:64,t:12,b:24};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(230,.6);const {s,W}=svgBox(host,H);const m={l:44,r:64,t:12,b:24};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const N=D.length;const x=i=>m.l+i/(N-1)*iw;const max=niceMax(Math.max(...D.map(d=>Math.max(d.ctl,d.atl))),20);const y=v=>m.t+ih-v/max*ih;
   for(let g=0;g<=max;g+=20){el("line",{x1:m.l,x2:W-m.r,y1:y(g),y2:y(g),stroke:"var(--grid)"},s);tx(s,m.l-6,y(g)+4,g,{"text-anchor":"end"})}
   const long=N>150;const mt=[];let lastLab=-99;D.forEach((d,i)=>{const isMark=long?d.d.getDate()===1:(d.d.getDay()===1&&i-lastLab>=Math.max(7,Math.round(N/9)));if(isMark){mt.push(i);lastLab=i;tx(s,x(i),H-6,long?MES[d.d.getMonth()]:fmt(d.d),{"text-anchor":"middle"})}});
@@ -522,7 +570,7 @@ function pmc(){
   el("path",{d:path("atl"),fill:"none",stroke:"var(--s2)","stroke-width":2,"stroke-linejoin":"round"},s);
   el("path",{d:path("ctl"),fill:"none",stroke:"var(--s1)","stroke-width":2.4,"stroke-linejoin":"round"},s);
   const L=D[N-1];tx(s,W-m.r+6,y(L.ctl)+4,"CTL "+L.ctl.toFixed(0),{class:"lab"});tx(s,W-m.r+6,y(L.atl)+(L.atl>L.ctl?-2:12),"ATL "+L.atl.toFixed(0),{class:"lab"});
-  const o=svgBox(h2,170);const s2=o.s;const H2=170;const m2={l:44,r:64,t:10,b:22};const ih2=H2-m2.t-m2.b;
+  const H2=HH(170,.36);const o=svgBox(h2,H2);const s2=o.s;const m2={l:44,r:64,t:10,b:22};const ih2=H2-m2.t-m2.b;
   const mn=Math.floor(Math.min(...D.map(d=>d.tsb),-35)/10)*10;const mx=Math.ceil(Math.max(...D.map(d=>d.tsb),10)/10)*10;const y2=v=>m2.t+ih2-(v-mn)/(mx-mn)*ih2;
   for(let g=mn;g<=mx;g+=10){el("line",{x1:m2.l,x2:W-m2.r,y1:y2(g),y2:y2(g),stroke:g===0?"var(--axis)":"var(--grid)"},s2);if(g%20===0)tx(s2,m2.l-6,y2(g)+4,g,{"text-anchor":"end"})}
   el("line",{x1:m2.l,x2:W-m2.r,y1:y2(-30),y2:y2(-30),stroke:"var(--text2)","stroke-dasharray":"5 4"},s2);tx(s2,W-m2.r+6,y2(-30)+4,"-30 freno",{class:"lab"});
@@ -543,7 +591,7 @@ function power(){
   buildPW();const host=$("#pow");const ms=monthsInRange();
   if(!ms.length){emptyMsg("pow");table("pow-tbl",["Mes"],[]);return}
   const idx=ms.map(q=>q.i);const n=idx.length;
-  const H=320;const {s,W}=svgBox(host,H);const m={l:40,r:46,t:14,b:74};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(320);const {s,W}=svgBox(host,H);const m={l:40,r:46,t:14,b:74};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const all=[];PK.forEach(([k])=>idx.forEach(q=>{if(pw["p"+k][q])all.push(pw["p"+k][q])}));
   const mn=Math.floor((Math.min(...all,180)-5)/30)*30,mx=Math.ceil((Math.max(...all,240)+5)/30)*30;
   const x=k=>m.l+(k+.5)/n*iw;const y=v=>m.t+ih-(v-mn)/(mx-mn)*ih;
@@ -555,10 +603,10 @@ function power(){
   ends.forEach(e=>tx(s,x(n-1)+10,e.y+4,e.t,{class:"lab"}));
   const fs=ftp.filter(f=>idx.includes(f.m));tx(s,m.l,H-30,"FTP medido en test"+(fs.length?"":": ninguno en este periodo"),{});
   fs.forEach(f=>{const cx=x(idx.indexOf(f.m));el("circle",{cx,cy:H-13,r:6,fill:"none",stroke:"var(--text)","stroke-width":2},s);if(W>=560)tx(s,cx+11,H-9,f.v+" W · "+f.l,{class:"lab"})});
-  if(W<560&&fs.length)tx(s,m.l+112,H-30,fs.map(f=>f.v+" W · "+f.l).join(" · "),{class:"lab"});
+  if(W<560&&fs.length)tx(s,m.l+112,H-30,fs.map(f=>f.v).join(" · ")+" W",{class:"lab"});
   const ch=el("line",{y1:m.t,y2:m.t+ih,stroke:"var(--text2)",opacity:0},s);
   s.addEventListener("pointermove",ev=>{const r=s.getBoundingClientRect();const px=(ev.clientX-r.left)*(W/r.width);let k=Math.floor((px-m.l)/iw*n);k=Math.max(0,Math.min(n-1,k));const q=idx[k];ch.setAttribute("x1",x(k));ch.setAttribute("x2",x(k));ch.setAttribute("opacity",1);
-    const rows=PK.map(([key,c])=>({c:"var("+c+")",v:pw["p"+key][q]+" W",l:key+" min"}));const f=ftp.find(z=>z.m===q);if(f)rows.push({c:"var(--text)",v:f.v+" W",l:"FTP test "+f.l});showTip(ev,pw.m[q]+" 2026",rows)});
+    const rows=PK.map(([key,c])=>({c:"var("+c+")",v:pw["p"+key][q]+" W",l:key+" min"}));const f=ftp.find(z=>z.m===q);if(f)rows.push({c:"var(--text)",v:f.v+" W",l:"FTP test "+f.l});showTip(ev,mon[q].ft,rows)});
   s.addEventListener("pointerleave",()=>{ch.setAttribute("opacity",0);hideTip()});
   table("pow-tbl",["Mes",...PK.map(([k])=>k+" min"),"FTP test"],idx.map(q=>{const f=ftp.find(z=>z.m===q);return[pw.m[q],...PK.map(([k])=>pw["p"+k][q]),f?f.v+" ("+f.l+")":"–"]}));
 }
@@ -571,11 +619,11 @@ function efWeek(q,g){ // sesiones con EF de series de la semana q, banda g
   const L=[];ACT.forEach(x=>{if(!x.efb||x.d<a||x.d>e||(TYPE!=="all"&&x.s!==TYPE))return;x.efb.forEach(b=>{if(b.g===g)L.push({d:x.d,...b})})});return L}
 function efchart(){
   const host=$("#ef");const ws=weeksInRange();
-  $("#ef-how").innerHTML=(EFS.z2?"<b>Z2:</b> media de toda la sesión, rodillo suave (IF menor de 0,78, 40 min o más). ":"")+((EFS.s||EFS.u)?"<b>SS y umbral:</b> solo los últimos 5 min de cada serie de 9 min o más, sin contar la primera serie de la sesión (llegas descansado), con pulso fiable. SS = series al 89-93 % del FTP; SS alto/umbral = 93-106 %. Solo son comparables entre sesiones de la misma banda.":"");
+  $("#ef-how").innerHTML=(EFS.z2?"<b>Z2:</b> media de toda la sesión, rodillo suave (IF menor de 0,78, 40 min o más). ":"")+((EFS.s||EFS.u)?"<b>SS y umbral:</b> solo los últimos 5 min de cada serie de 9 min o más, sin contar la primera serie de la sesión (llegas descansado), con pulso fiable. SS = series al 89-93 % del FTP; SS alto/umbral = 93-106 %. Solo son comparables entre sesiones de la misma banda. Dentro de cada banda se mezclan series cortas y largas: su intensidad media es casi igual (SS: 90,5-90,9 % del FTP según duración), pero las largas acumulan más fatiga. Mira la tendencia, no un valor suelto.":"");
   if(!ws.length){emptyMsg("ef");table("ef-tbl",["Semana del","W por pulso"],[]);return}
   const n=ws.length;
   const ser=EFD.filter(d=>EFS[d[0]]).map(([g,name,c])=>({g,name,c,v:ws.map(q=>{if(g==="z2")return q.ef==null?null:+q.ef.toFixed(3);const L=efWeek(q,g);return L.length?+(L.reduce((a,b)=>a+b.ef,0)/L.length).toFixed(3):null}),det:ws.map(q=>g==="z2"?null:efWeek(q,g))}));
-  const H=300;const {s,W}=svgBox(host,H);const m={l:40,r:16,t:14,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(300);const {s,W}=svgBox(host,H);const m={l:40,r:16,t:14,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const vv=[];ser.forEach(o=>o.v.forEach(v=>{if(v!=null)vv.push(v)}));
   const mn=Math.min(1.2,Math.floor((Math.min(...vv,1.3)-.03)*10)/10),mx=Math.max(1.7,Math.ceil((Math.max(...vv,1.6)+.03)*10)/10);const x=k=>m.l+(k+.5)/n*iw;const y=v=>m.t+ih-(v-mn)/(mx-mn)*ih;
   for(let g=mn;g<=mx+.001;g+=.1){el("line",{x1:m.l,x2:W-m.r,y1:y(g),y2:y(g),stroke:"var(--grid)"},s);tx(s,m.l-6,y(g)+4,g.toFixed(1),{"text-anchor":"end"})}
@@ -600,7 +648,7 @@ function efchart(){
 function monthly(){
   const host=$("#mon");const ms=monthsInRange();
   if(!ms.length){emptyMsg("mon");table("mon-tbl",["Mes"],[]);return}
-  const H=250;const {s,W}=svgBox(host,H);const m={l:36,r:10,t:16,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(250);const {s,W}=svgBox(host,H);const m={l:36,r:10,t:16,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const mx=niceMax(Math.max(...ms.map(o=>o.h),10),20);const y=v=>m.t+ih-v/mx*ih;const bw=iw/ms.length;
   for(let g=0;g<=mx;g+=20){el("line",{x1:m.l,x2:W-m.r,y1:y(g),y2:y(g),stroke:"var(--grid)"},s);tx(s,m.l-6,y(g)+4,g,{"text-anchor":"end"})}
   ms.forEach((q,i)=>{const o=q;const x=m.l+i*bw+bw*.18,w=bw*.64;
@@ -609,7 +657,7 @@ function monthly(){
     if(!o.full){[r1,r2].forEach(r=>{r.setAttribute("fill-opacity",.6)})}
     tx(s,x+w/2,y(o.h)-5,Math.round(o.h)+" h",{"text-anchor":"middle",class:"lab"});tx(s,x+w/2,H-8,o.o.name+(o.full?"":"*"),{"text-anchor":"middle"});
     const hit=el("rect",{x:m.l+i*bw,y:m.t,width:bw,height:ih,class:"hit"},s);
-    hit.addEventListener("pointermove",ev=>{[r1,r2].forEach(r=>r.style.opacity=.8);showTip(ev,o.o.name+" 2026"+(o.full?"":" (parcial)"),[{c:"var(--s1)",v:o.ind+" h",l:"Rodillo"},{c:"var(--s2)",v:o.out+" h",l:"Exterior"},{c:"var(--axis)",v:o.km+" km · "+o.asc+" m",l:""}])});
+    hit.addEventListener("pointermove",ev=>{[r1,r2].forEach(r=>r.style.opacity=.8);showTip(ev,o.o.ft+(o.full?"":" (parcial)"),[{c:"var(--s1)",v:o.ind+" h",l:"Rodillo"},{c:"var(--s2)",v:o.out+" h",l:"Exterior"},{c:"var(--axis)",v:o.km+" km · "+o.asc+" m",l:""}])});
     hit.addEventListener("pointerleave",()=>{[r1,r2].forEach(r=>r.style.opacity=1);hideTip()})});
   if(ms.some(q=>!q.full))tx(s,W-m.r,m.t-4,"* mes parcial dentro del periodo",{"text-anchor":"end"});
   table("mon-tbl",["Mes","Rodillo (h)","Exterior (h)","Total (h)","Km","Desnivel (m)","TSS"],ms.map(o=>[o.o.name+(o.full?"":"*"),o.ind,o.out,o.h,o.km,o.asc,o.tss]));
@@ -620,13 +668,13 @@ function zones(){
   const lg=$("#zleg");lg.replaceChildren();zname.forEach((n,i)=>{const sp=document.createElement("span");const sw=document.createElement("i");sw.className="sw";sw.style.background="var("+zvar[i]+")";sp.append(sw,document.createTextNode(n));lg.appendChild(sp)});
   const host=$("#zone");const ms=monthsInRange();
   if(!ms.length){emptyMsg("zone");table("zone-tbl",["Mes"],[]);return}
-  const H=250;const {s,W}=svgBox(host,H);const m={l:50,r:10,t:10,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const H=HH(250);const {s,W}=svgBox(host,H);const m={l:50,r:10,t:10,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
   const rowH=Math.min(46,ih/ms.length);
   for(let g=0;g<=100;g+=25){const xx=m.l+g/100*iw;el("line",{x1:xx,x2:xx,y1:m.t,y2:m.t+rowH*ms.length,stroke:"var(--grid)"},s);tx(s,xx,m.t+rowH*ms.length+16,g+"%",{"text-anchor":"middle"})}
   ms.forEach((q,i)=>{const zs=zonesOf(q);let acc=0;const yy=m.t+i*rowH+rowH*.18,hh=rowH*.64;tx(s,m.l-8,yy+hh/2+4,q.o.name+(q.full?"":"*"),{"text-anchor":"end"});
     zs.forEach((v,k)=>{const xx=m.l+acc/100*iw,ww=v/100*iw;const r=el("rect",{x:xx+1,y:yy,width:Math.max(0,ww-2),height:hh,fill:"var("+zvar[k]+")",rx:2,class:"bar"},s);
       if(ww>26)tx(s,xx+ww/2,yy+hh/2+4,v,{"text-anchor":"middle",style:"fill:"+lblc(css(zvar[k]))});
-      r.addEventListener("pointermove",ev=>{r.style.opacity=.8;showTip(ev,q.o.name+" 2026",[{c:"var("+zvar[k]+")",v:v+" %",l:zname[k]}])});r.addEventListener("pointerleave",()=>{r.style.opacity=1;hideTip()});acc+=v})});
+      r.addEventListener("pointermove",ev=>{r.style.opacity=.8;showTip(ev,q.o.ft,[{c:"var("+zvar[k]+")",v:v+" %",l:zname[k]}])});r.addEventListener("pointerleave",()=>{r.style.opacity=1;hideTip()});acc+=v})});
   table("zone-tbl",["Mes",...zname],ms.map(q=>[q.o.name+(q.full?"":"*"),...zonesOf(q).map(v=>v+" %")]));
 }
 
@@ -654,12 +702,30 @@ function setTab(t,first){TABS.forEach(x=>{$("#p-"+x).classList.toggle("on",x===t
   $("#fbar").style.display=t==="cal"?"none":"";if(!first)scrollTo(0,0);renderAll();if(t==="cal")setTimeout(calToday,30)}
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.getAttribute("aria-selected")==="true"){scrollTo({top:0,behavior:"smooth"});return}setTab(b.dataset.t)}));
 $("#cal-today").addEventListener("click",calToday);$("#cal-race").addEventListener("click",()=>calGo(CAL_W-1));
-{const race=new Date(2027,5,19),t0=new Date();t0.setHours(0,0,0,0);const dl=Math.round((race-t0)/864e5);
- $("#cd").innerHTML=dl>0?"<b>"+dl+"</b><span>días a la QH</span>":"<b>QH</b><span>19/06/2027</span>";
- $("#hsub").textContent="Datos reales hasta el "+fmtL(DAYN)+" · objetivo < 6 h"}
+{$("#ftptxt").textContent=FTPF_.map((f,i)=>f[1]+" W desde el "+f[0].slice(8)+"/"+f[0].slice(5,7)).join(", ");$("#hsub").textContent="Datos reales hasta el "+fmtL(DAYN)+" · objetivo < 6 h"}
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 calBuild();
 document.querySelectorAll("#efsel button").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.e;const on=Object.values(EFS).filter(Boolean).length;if(EFS[g]&&on===1)return;EFS[g]=!EFS[g];b.setAttribute("aria-pressed",EFS[g]);efchart()}));
+
+/* ============ ampliar grafico (horizontal) ============ */
+let zCard=null,zPh=null;
+function openZoom(id){const c=document.getElementById(id);if(!c||ZOOM)return;zCard=c;zPh=document.createComment("z");c.before(zPh);$("#zbody").appendChild(c);
+  $("#zoom").classList.add("on");document.body.classList.add("zooming");document.body.style.overflow="hidden";ZOOM=true;
+  history.pushState({z:1},"");
+  try{const de=document.documentElement;const pr=de.requestFullscreen?de.requestFullscreen():Promise.reject();pr.then(()=>screen.orientation&&screen.orientation.lock?screen.orientation.lock("landscape"):0).catch(()=>{})}catch(e){}
+  $("#zoom").scrollTop=0;renderAll()}
+function closeZoom(){if(!ZOOM)return;ZOOM=false;zPh.replaceWith(zCard);zCard=null;zPh=null;
+  $("#zoom").classList.remove("on");document.body.classList.remove("zooming");document.body.style.overflow="";
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  renderAll()}
+["c-pmc","c-load","c-pow","c-ef","c-mon","c-zone"].forEach(id=>{const c=document.getElementById(id);if(!c)return;const b=document.createElement("button");b.type="button";b.className="zbtn";b.textContent="\u2922 Ampliar";b.setAttribute("aria-label","Ampliar gráfico en horizontal");b.addEventListener("click",()=>openZoom(id));c.appendChild(b)});
+const zback=()=>{if(history.state&&history.state.z)history.back();else closeZoom()};
+$("#zx").addEventListener("click",zback);
+addEventListener("popstate",()=>{if(ZOOM)closeZoom()});
+document.addEventListener("fullscreenchange",()=>{if(ZOOM&&!document.fullscreenElement)zback()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&ZOOM)zback()});
+document.addEventListener("click",e=>{const d=document.querySelector(".dts");if(d&&d.open&&!d.contains(e.target))d.open=false});
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderAll,120)});
 setRange(new Date(DAY0),new Date(DAYN),"all");
 </script>
