@@ -237,6 +237,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 .yc b{font-size:12px;font-weight:700;line-height:1.1;white-space:nowrap}
 .yc b em{font-style:normal;font-size:9px;margin-left:4px;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .yc span{font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
+.yc .ev{font-style:normal;font-size:9px;font-weight:700;margin-top:2px;border:1px solid currentColor;border-radius:5px;padding:0 4px;align-self:flex-start;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .yc.fut{opacity:.62}.yc.dsc{outline:2px dashed var(--surface);outline-offset:-3px}
 .yc.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
 .yc:focus-visible{outline:2px solid var(--text);outline-offset:2px}
@@ -532,10 +533,10 @@ function calYear(){
     const a=new Date(D0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+6);const th=new Date(a);th.setDate(th.getDate()+3);
     const ak=iso(a),ek=iso(e);const ps=PLAN.filter(q=>q.d>=ak&&q.d<=ek);const p0=ps[0];const f=phases.find(q=>w>=q.a&&w<q.b);
     const ph=p0?p0.ph:(f?f.n:"");const wt=p0?p0.wt:"";
-    let badge="";if(ps.some(q=>q.ty==="TEST"))badge="T";const rc=ps.find(q=>q.ty==="RACE");if(rc)badge=rc.d===iso(CAL_END)||rc.d==="2027-06-19"?"QH":"P";
+    let badge="",ev="";if(ps.some(q=>q.ty==="TEST"))badge="T";const rc=ps.find(q=>q.ty==="RACE");if(rc)ev=/quebranta/i.test(rc.s)?"QH":/millars/i.test(rc.s)?"Millars":/cantabria/i.test(rc.s)?"Cantab.":/picos/i.test(rc.s)?"7 Picos":"Prueba";
     const key=th.getFullYear()*100+th.getMonth();let r=rows[rows.length-1];
     if(!r||r.key!==key){r={key,y:th.getFullYear(),m:th.getMonth(),w:[]};rows.push(r)}
-    r.w.push({w,a,e,ph,wt,badge,cur:dkey(a)<=today&&today<=dkey(e),fut:dkey(a)>dkey(DAYN)});
+    r.w.push({w,a,e,ph,wt,badge,ev,cur:dkey(a)<=today&&today<=dkey(e),fut:dkey(a)>dkey(DAYN)});
   }
   const used=[];
   rows.forEach((r,ri)=>{
@@ -546,14 +547,14 @@ function calYear(){
       const c=document.createElement("button");c.type="button";c.className="yc"+(x.cur?" cur":"")+(x.fut?" fut":"")+(/descarga/i.test(x.wt)?" dsc":"");
       const col=PH_COL[x.ph]||"--axis";if(x.ph&&!used.includes(x.ph))used.push(x.ph);
       c.style.background="var("+col+")";c.style.color=lblc(css(col));
-      c.title="Semana "+(x.w+1)+" · "+fmt(x.a)+" – "+fmt(x.e)+" · "+x.ph+(x.wt?" · "+x.wt:"");
+      c.title="Semana "+(x.w+1)+" · "+fmt(x.a)+" – "+fmt(x.e)+" · "+x.ph+(x.wt?" · "+x.wt:"")+(x.ev?" · "+x.ev:"");
       c.setAttribute("aria-label",c.title);
-      c.innerHTML='<b>'+x.a.getDate()+(x.a.getMonth()!==r.m?" "+MES[x.a.getMonth()]:"")+(x.badge?'<em>'+x.badge+'</em>':"")+'</b><span>'+esc(PH_AB[x.ph]||x.ph)+'</span>';
+      c.innerHTML='<b>'+x.a.getDate()+(x.a.getMonth()!==r.m?" "+MES[x.a.getMonth()]:"")+(x.badge?'<em>'+x.badge+'</em>':"")+'</b><span>'+esc(PH_AB[x.ph]||x.ph)+'</span>'+(x.ev?'<i class="ev">'+esc(x.ev)+'</i>':"");
       c.addEventListener("click",()=>calGo(x.w));g.appendChild(c)});
     row.appendChild(g);host.appendChild(row)});
   const lg=$("#yleg");lg.replaceChildren();
   Object.keys(PH_COL).filter(k=>used.includes(k)).forEach(k=>{const sp=document.createElement("span");sp.innerHTML='<i class="sw" style="background:var('+PH_COL[k]+')"></i>'+k;lg.appendChild(sp)});
-  const n=document.createElement("span");n.style.color="var(--text3)";n.textContent="El número es el lunes de cada semana. Borde discontinuo = semana de descarga. T = test de FTP, P = prueba, QH = la carrera. Colores apagados = semanas por hacer.";lg.appendChild(n);
+  const n=document.createElement("span");n.style.color="var(--text3)";n.textContent="El número es el lunes de cada semana. Borde discontinuo = semana de descarga. T = test de FTP. La etiqueta de abajo marca la prueba de esa semana (Millars, 7 Picos, Cantabria, QH). Colores apagados = semanas por hacer.";lg.appendChild(n);
 }
 function calBuild(){
   calYear();
