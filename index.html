@@ -651,6 +651,7 @@ function openDay(key){
     h+='<p class="sb" style="margin-bottom:6px"><span class="tag">'+esc(TYT[p.ty]||p.ty)+'</span> <b>'+(p.k?"★ ":"")+esc(p.s)+'</b>'+(p.det?" · "+esc(p.det):"")+'</p>';
     if(p.ty!=="OFF"){h+='<div class="tot"><div><b>'+hm(p.m/60)+'</b><span>duración prevista</span></div><div><b>'+Math.round(p.t)+'</b><span>TSS previsto</span></div><div><b>'+p.f+' W</b><span>FTP de referencia</span></div>'+(!done&&p.c?'<div><b>'+Math.round(p.c)+' / '+Math.round(p.b)+'</b><span>CTL / TSB previstos</span></div>':'')+'</div>';
       const zm=p.z.map(v=>v*60);if(zm.some(v=>v>0)){h+='<div class="zl">'+zname.map((n,k)=>p.z[k]?'<span><i style="background:var('+zvar[k]+')"></i>'+n+': '+p.z[k]+" min</span>":"").join("")+'</div>'}}
+    if(p.m&&p.ty!=="OFF"&&typeof nChart==="function")h+='<div class="nu-pr">'+nChart(p,null,130)+'</div><p class="sb">'+esc(nProfile(p).txt)+'</p>'+(p.ty==="TEST"?"":nZwoBtns(key));
     if(p.ds)h+='<p style="line-height:1.5;margin:8px 0">'+esc(p.ds)+'</p>';
     if(p.pm)h+='<p class="sb">Tarde: '+esc(p.pm.replace(/^PM:\s*/,""))+'</p>';
     if(p.nt)h+='<p class="fn">Nota de la semana: '+esc(p.nt)+'</p>';
@@ -885,7 +886,8 @@ const NUT_FOOD={
   cafeleche:{n:"Café con leche",u:"taza",ch:6,p:5,kcal:90,al:["cafe con leche","capuchino","cortado"]},
   cafe:{n:"Café solo",u:"taza",ch:0,p:0,kcal:2,al:["cafe","cafe solo"]},
   leche:{n:"Leche",u:"ml",port:200,ch:9.5,p:6.5,kcal:96,al:["leche","vaso de leche"]},
-  barrapan:{n:"Barrita de pan con mantequilla y mermelada (½ de 25 cm)",u:"ración",ch:43,p:5,kcal:275,al:["barrita de pan con mantequilla y mermelada","barrita de pan con mantequilla y mermelada media","media barrita de pan con mantequilla y mermelada","barra de pan con mantequilla y mermelada","pan con mantequilla y mermelada","barrita de pan con mermelada","barrita de pan"]},
+  barrapan:{n:"½ barrita de pan con mantequilla y mermelada (desayuno de bar)",u:"ración",ch:43,p:5,kcal:275,al:["barrita de pan con mantequilla y mermelada","media barrita de pan con mantequilla y mermelada","barra de pan con mantequilla y mermelada","pan con mantequilla y mermelada","barrita con mantequilla y mermelada","barrita de pan con mermelada","tostada del bar"]},
+  panbarra:{n:"½ barrita de pan, solo el pan (25 cm)",u:"ración",ch:30,p:5,kcal:150,al:["barrita de pan","media barrita de pan","media barrita","barra de pan","media barra de pan","barrita de pan sola","pan de barra"]},
   yogur:{n:"Yogur",u:"unidad",ch:6,p:5,kcal:75,al:["yogur","yogurt"]},
   griego:{n:"Yogur griego",u:"unidad",ch:4,p:10,kcal:110,al:["yogur griego"]},
   huevo:{n:"Huevo",u:"unidad",ch:.5,p:6.5,kcal:78,al:["huevo","huevo cocido","huevo frito","huevo revuelto"]},
@@ -1124,6 +1126,44 @@ function nChart(p,marks,h){
   return s+'</svg>';
 }
 
+/* ---------- fichero .zwo (reglas del proyecto: calentamiento estandar 15 min, 3 min al 50 % antes de la 1a serie) ---------- */
+const nAscii=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[<>&"']/g,m=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[m])).replace(/[^\x20-\x7e]/g," ");
+function nZwo(p){
+  const P=nProfile(p);if(!P.M||p.ty==="OFF"||p.ty==="TEST")return null;
+  const F=P.F,M=P.M,q=w=>Math.round(w/F*100)/100,tot=M*60;
+  const quality=["SS","THR","OU","VO2"].includes(p.ty)&&P.blocks&&P.blocks.length;
+  const bl=P.blocks||[];
+  /* linea de tiempo en minutos: [a,b,p0,p1,msg] */
+  let T=P.seg.map(s=>({a:s.a,b:s.b,p0:q(s.w0),p1:q(s.w1),m:""}));
+  if(quality)T=T.filter(s=>s.b>15).map(s=>s.a<15?Object.assign({},s,{a:15}):s);
+  if(bl.length&&!quality){ /* 3 min al 50 % antes de la primera serie */
+    const s0=bl[0].s,out=[];T.forEach(s=>{if(s.b<=s0-3||s.a>=s0)out.push(s);else{if(s.a<s0-3)out.push(Object.assign({},s,{b:s0-3}));if(s.b>s0)out.push(Object.assign({},s,{a:s0}))}});
+    out.push({a:s0-3,b:s0,p0:.5,p1:.5,m:""});T=out.sort((x,y)=>x.a-y.a)}
+  bl.forEach((b,i)=>{const t=T.find(s=>Math.abs(s.a-b.s)<.01);if(t)t.m="Serie "+(i+1)+"/"+bl.length+": "+Math.round(t.p0*F)+" W"});
+  /* unir tramos contiguos iguales (sin mensaje) */
+  const U=[];T.forEach(s=>{const l=U[U.length-1];if(l&&l.p0===l.p1&&s.p0===s.p1&&l.p0===s.p0&&!s.m&&Math.abs(l.b-s.a)<.01)l.b=s.b;else U.push(Object.assign({},s))});
+  /* vuelta a la calma: ultimos 5 min en rampa si el ultimo tramo es Z2 largo */
+  const L=U[U.length-1];if(L&&L.p0===L.p1&&L.b-L.a>=12&&p.ty!=="RACE"&&p.ty!=="CLUB"){U.push({a:L.b-5,b:L.b,p0:L.p0,p1:Math.max(.4,Math.round(L.p0*.7*100)/100),m:""});L.b-=5}
+  const ev=m=>m?'<textevent timeoffset="0" message="'+nAscii(m)+'"/>':"";
+  const el=(t,at,m)=>(m?'    <'+t+' '+at+'>'+ev(m)+'</'+t+'>':'    <'+t+' '+at+'/>')+'\n';
+  let x="";let sec=0;
+  if(quality){
+    x+=el("SteadyState",'Duration="180" Power="0.5"',"Calentamiento: 3 min suaves");sec+=180;
+    for(let i=0;i<3;i++){x+=el("SteadyState",'Duration="20" Power="1.1"');x+=el("SteadyState",'Duration="20" Power="0.6"');sec+=40}
+    x+=el("Warmup",'Duration="300" PowerLow="0.50" PowerHigh="0.80"');x+=el("SteadyState",'Duration="300" Power="0.5"');sec+=600}
+  U.forEach(s=>{const d=Math.round((s.b-s.a)*60);if(d<=0)return;sec+=d;
+    if(s.p0===s.p1)x+=el("SteadyState",'Duration="'+d+'" Power="'+s.p0+'"',s.m);
+    else if(s.p1>s.p0)x+=el("Warmup",'Duration="'+d+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"',s.m);
+    else x+=el("Cooldown",'Duration="'+d+'" PowerLow="'+s.p0.toFixed(2)+'" PowerHigh="'+s.p1.toFixed(2)+'"',s.m)});
+  if(Math.abs(sec-tot)>1)return {err:"La duración del fichero ("+sec+" s) no coincide con la del plan ("+tot+" s)"};
+  const dt=new Date(p.d+"T12:00:00"),dows=["dom","lun","mar","mie","jue","vie","sab"],mon=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const slug=nAscii(p.s).replace(/&\w+;/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+  const fname=slug+"_FTP"+F+"_"+dows[dt.getDay()]+dt.getDate()+mon[dt.getMonth()]+".zwo";
+  const desc=(p.libre?"Sesion libre. ":"")+nAscii(p.ds||p.det||p.s)+" Duracion total "+Math.floor(M/60)+"h"+String(M%60).padStart(2,"0")+". FTP de referencia "+F+" W (las potencias del fichero son % del FTP que tengas configurado en la app).";
+  const xml='<workout_file>\n  <author>QH2027</author>\n  <name>'+nAscii(p.s)+' ('+dows[dt.getDay()]+' '+dt.getDate()+' '+mon[dt.getMonth()]+')</name>\n  <description>'+desc+'</description>\n  <sportType>bike</sportType>\n  <tags/>\n  <workout>\n'+x+'  </workout>\n</workout_file>\n';
+  return {xml,fname,sec};
+}
+
 /* ============ NUTRICION: interfaz (datos solo en este movil: localStorage) ============ */
 (function(){
 const LS="dam_nut_v1";
@@ -1155,7 +1195,7 @@ function render(){
   let h='';
   /* selector de sesion */
   h+='<section class="card nu-card"><h2>'+(d===TODAY?'Nutrición para hoy':'Nutrición para el '+fmtD(d))+'</h2><div class="nu-sel"><button type="button" data-a="dprev" aria-label="Día anterior">‹</button><input type="date" id="nu-date" value="'+d+'" min="'+P0+'" max="'+P1+'"><button type="button" data-a="dnext" aria-label="Día siguiente">›</button><button type="button" data-a="dtoday" class="nu-ghost">Hoy</button></div>';
-  h+='<div class="nu-ses">'+(p?'<b>'+fmtD(d)+' · '+esc(p.s)+'</b><span>'+(p.m?R(p.m)+" min"+(p.t?" · "+R(p.t)+" TSS":""):"sin bici")+(e.libre?" · sesión libre":"")+'</span>':'Ese día no está en el plan.')+'</div>'+(p&&p.m?'<div class="nu-pr">'+nChart(p)+'</div><div class="nu-mut">'+esc(nProfile(p).txt)+'</div>':'');
+  h+='<div class="nu-ses">'+(p?'<b>'+fmtD(d)+' · '+esc(p.s)+'</b><span>'+(p.m?R(p.m)+" min"+(p.t?" · "+R(p.t)+" TSS":""):"sin bici")+(e.libre?" · sesión libre":"")+'</span>':'Ese día no está en el plan.')+'</div>'+(p&&p.m?'<div class="nu-pr">'+nChart(p)+'</div><div class="nu-mut">'+esc(nProfile(p).txt)+'</div>'+(p.ty==="TEST"?'<div class="nu-mut">El test se hace con el Ramp Test de MyWhoosh, no hay fichero .zwo.</div>':window.nZwoBtns(d)):'');
   h+='<div class="nu-lib"><label>Otra sesión:</label><select id="nu-libre"><option value="">La del plan</option>'+Object.keys(LIBRE).map(k=>'<option value="'+k+'"'+(e.libre&&e.libre.k===k?" selected":"")+'>'+LIBRE[k].s+'</option>').join("")+'</select>'+(e.libre?'<input type="number" id="nu-libm" min="30" max="600" step="15" value="'+(e.libre.m||LIBRE[e.libre.k].m)+'"> min':"")+'</div></section>';
   if(!p||T.off){
     h+=sec("",'Día sin bici','<p class="nu-p">Hoy no hay entrenamiento en bici, así que no hay nada que pautar durante la sesión. Come normal y reparte la proteína en 3–4 comidas (≈'+R(1.6*NUT_CFG.peso/5)*5+'–'+R(2*NUT_CFG.peso/5)*5+' g al día). Si quieres pautar otra cosa, elige arriba "Otra sesión".</p>');
@@ -1172,7 +1212,7 @@ function render(){
   let b1='<div class="nu-row"><textarea id="nu-txt" rows="2" placeholder="Qué has desayunado (ej.: 60 g de avena, un plátano, café con leche y dos tostadas con miel)">'+esc(U.txt)+'</textarea></div>';
   b1+='<div class="nu-btns">'+(SR?'<button type="button" data-a="mic1" class="nu-mic'+(U.listen==="1"?" on":"")+'">'+(U.listen==="1"?"● Escuchando… (toca para parar)":"🎤 Dictar")+'</button>':"")+'<button type="button" data-a="parse1" class="nu-pri">Añadir lo escrito</button><button type="button" data-a="clr1" class="nu-ghost">Vaciar</button></div>';
   if(!SR)b1+='<div class="nu-mut">Para dictar, usa el micrófono del teclado del móvil.</div>';
-  b1+='<div class="nu-chips">'+["barrapan","tostada","avena","platano","miel","zumo","cafeleche","yogur","huevo"].filter(k=>NUT_CAT[k]).map(k=>'<button type="button" data-a="add1" data-k="'+k+'">+ '+esc(k==="barrapan"?"Barrita de pan con mantequilla y mermelada":nm(k).split(" (")[0].split(" de ")[0])+'</button>').join("")+'</div>';
+  b1+='<div class="nu-chips">'+["barrapan","panbarra","tostada","avena","platano","miel","zumo","cafeleche","yogur","huevo"].filter(k=>NUT_CAT[k]).map(k=>'<button type="button" data-a="add1" data-k="'+k+'">+ '+esc(k==="barrapan"?"½ barrita con mantequilla y mermelada (bar)":k==="panbarra"?"½ barrita de pan sola":nm(k).split(" (")[0].split(" de ")[0])+'</button>').join("")+'</div>';
   b1+=listHtml(e.bf,"bf");
   b1+='<div class="nu-lib"><label>Lo tomé</label><select id="nu-bfh">'+[1,1.5,2,2.5,3,4].map(x=>'<option value="'+x+'"'+(e.bfH===x?" selected":"")+'>'+String(x).replace(".",",")+' h antes de salir</option>').join("")+'</select></div>';
   b1+='<div class="nu-kvs">'+kv("Hidratos",R(bfM.ch)+' g','')+kv("Objetivo",'≈'+T.pre+' g','')+kv("Proteína",R(bfM.p)+' g','')+kv("Calorías",R(bfM.kcal),'')+'</div>'+(bfM.est?'<div class="nu-mut">Lo que no es de tus productos es una estimación por ración.</div>':"");
@@ -1197,7 +1237,7 @@ function render(){
   /* 3 lo comido */
   const dur=e.dur||R(real||p.m);
   const itemsEaten=Object.keys(e.eaten).filter(k=>e.eaten[k]>0).map(k=>({k,q:e.eaten[k]})).concat(e.otros||[]);
-  let b3='<div class="nu-grid">'+["maxigel","guayaba","gummy","platano","flapjack","miel","evo","barrapan"].map(k=>{const f=NUT_CAT[k],q=e.eaten[k]||0;return'<div class="nu-cnt"><span>'+esc(k==="barrapan"?"Barrita de pan con mantequilla y mermelada (½ de 25 cm)":f.n)+'<i>'+String(f.ch).replace('.',',')+' g/'+(k==="evo"?"dosis":f.u==="cucharada"?"cda":k==="barrapan"?"ración":"ud")+'</i></span><div><button type="button" data-a="ec-" data-k="'+k+'">−</button><b>'+String(q).replace(".",",")+'</b><button type="button" data-a="ec+" data-k="'+k+'">+</button></div></div>'}).join("")+'</div>';
+  let b3='<div class="nu-grid">'+["maxigel","guayaba","gummy","platano","flapjack","miel","evo","barrapan","panbarra"].map(k=>{const f=NUT_CAT[k],q=e.eaten[k]||0;return'<div class="nu-cnt"><span>'+esc(f.n)+'<i>'+String(f.ch).replace('.',',')+' g/'+(k==="evo"?"dosis":f.u==="cucharada"?"cda":f.u==="ración"?"ración":"ud")+'</i></span><div><button type="button" data-a="ec-" data-k="'+k+'">−</button><b>'+String(q).replace(".",",")+'</b><button type="button" data-a="ec+" data-k="'+k+'">+</button></div></div>'}).join("")+'</div>';
   b3+='<div class="nu-row"><textarea id="nu-txt2" rows="2" placeholder="Otras cosas que tomaste (ej.: un bocadillo de jamón y una coca-cola)">'+esc(U.txt2)+'</textarea></div>';
   b3+='<div class="nu-btns">'+(SR?'<button type="button" data-a="mic2" class="nu-mic'+(U.listen==="2"?" on":"")+'">'+(U.listen==="2"?"● Escuchando…":"🎤 Dictar")+'</button>':"")+'<button type="button" data-a="parse2" class="nu-pri">Añadir lo escrito</button></div>';
   if((e.otros||[]).length)b3+=listHtml(e.otros,"ot");
@@ -1273,6 +1313,18 @@ N.addEventListener("click",ev=>{
   else if(a==="exp"){const bl=new Blob([JSON.stringify(DB)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="nutricion_copia_"+iso(new Date())+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
   else if(a==="imp"){const f=$("#nu-file");if(f)f.click()}
 });
+
+/* ---- .zwo: descargar / compartir ---- */
+const zp=d=>(DB.days[d]&&DB.days[d].libre)?sess(d):planOf(d);
+function zget(d){const p=zp(d),r=p?nZwo(p):null;if(!r||r.err){alert(r&&r.err?r.err:"Este día no tiene fichero .zwo.");return null}return r}
+function zdl(r){const bl=new Blob([r.xml],{type:"application/xml"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=r.fname;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+window.nZwoDL=d=>{const r=zget(d);if(r)zdl(r)};
+window.nZwoShare=async d=>{const r=zget(d);if(!r)return;
+  try{const f=new File([r.xml],r.fname,{type:"text/xml"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.fname.replace(".zwo",""),text:"Sesión de entrenamiento (.zwo)"});return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  zdl(r);alert("Este navegador no deja compartir ficheros directamente. He descargado el .zwo: adjúntalo desde la carpeta Descargas.")};
+window.nZwoBtns=d=>'<div class="nu-btns"><button type="button" class="nu-pri" onclick="nZwoDL(\''+d+'\')">Descargar .zwo</button><button type="button" class="nu-ghost" onclick="nZwoShare(\''+d+'\')">Compartir (email, WhatsApp…)</button></div><div class="nu-mut">Los vatios del fichero van en % del FTP que tengas configurado en MyWhoosh/Zwift; el calentamiento es el estándar de 15\'.</div>';
 window.renderNut=render;
 })();
 
