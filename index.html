@@ -1319,12 +1319,7 @@ const zp=d=>(DB.days[d]&&DB.days[d].libre)?sess(d):planOf(d);
 function zget(d){const p=zp(d),r=p?nZwo(p):null;if(!r||r.err){alert(r&&r.err?r.err:"Este día no tiene fichero .zwo.");return null}return r}
 function zdl(r){const bl=new Blob([r.xml],{type:"application/xml"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=r.fname;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 window.nZwoDL=d=>{const r=zget(d);if(r)zdl(r)};
-window.nZwoShare=async d=>{const r=zget(d);if(!r)return;
-  try{const f=new File([r.xml],r.fname,{type:"text/xml"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.fname.replace(".zwo",""),text:"Sesión de entrenamiento (.zwo)"});return}}
-  catch(e){if(e&&e.name==="AbortError")return}
-  zdl(r);alert("Este navegador no deja compartir ficheros directamente. He descargado el .zwo: adjúntalo desde la carpeta Descargas.")};
-window.nZwoBtns=d=>'<div class="nu-btns"><button type="button" class="nu-pri" onclick="nZwoDL(\''+d+'\')">Descargar .zwo</button><button type="button" class="nu-ghost" onclick="nZwoShare(\''+d+'\')">Compartir (email, WhatsApp…)</button></div><div class="nu-mut">Los vatios del fichero van en % del FTP que tengas configurado en MyWhoosh/Zwift; el calentamiento es el estándar de 15\'.</div>';
+window.nZwoBtns=d=>'<div class="nu-btns"><button type="button" class="nu-pri" onclick="nZwoDL(\''+d+'\')">Descargar .zwo</button></div><div class="nu-mut">Se guarda en Descargas. Los vatios van en % del FTP que tengas configurado en MyWhoosh/Zwift; calentamiento estándar de 15\'.</div>';
 window.renderNut=render;
 })();
 
